@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Cloud Dash: Sky Relay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#07111f;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.wrap{width:min(960px,100vw);padding:16px}h1{margin:0 0 4px;font-size:clamp(28px,5vw,52px);letter-spacing:.02em}.sub{color:#9fc7ff;margin-bottom:12px}
+#hud{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.pill{background:#12263f;border:1px solid #2b4d73;border-radius:999px;padding:8px 14px;font-weight:700}
+canvas{width:100%;aspect-ratio:16/9;background:linear-gradient(#0b2a4a,#07111f);border:2px solid #2b4d73;border-radius:18px;touch-action:none;display:block}
+button{background:#00a3ff;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:17px;font-weight:800;cursor:pointer}button:hover{background:#0085d6}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}.hint{color:#c7dcf5}
+</style></head><body><main class="wrap">
+<h1>☁️ Cloud Dash: Sky Relay</h1><div class="sub">A 90-second booth mini game. Catch energy orbs, dodge storm clouds, build your combo.</div>
+<div id="hud"><span class="pill">⏱ <span id="time">90</span>s</span><span class="pill">⭐ Score <span id="score">0</span></span><span class="pill">🔥 Combo ×<span id="combo">1</span></span><span class="pill">❤️ Lives <span id="lives">3</span></span></div>
+<canvas id="game" width="960" height="540" aria-label="Cloud Dash game canvas"></canvas>
+<div class="row"><button id="start">▶ Start 90s Run</button><span class="hint">Move inside the dashed zone only: Arrow keys / WASD / drag. Gold orb = +50, Christmas tree = +100, storm/lightning = lose a life.</span></div>
+<p id="msg" role="status">Press Start. How high can you score before the booth timer runs out?</p>
+</main>
+<script>
+"use strict";
+const c=document.getElementById('game'),x=c.getContext('2d');
+const el=id=>document.getElementById(id);
+let running=false,timeLeft=90,score=0,combo=1,lives=3,last=0,spawn=0;
+const ZONE={x1:35,x2:925,y1:270,y2:505};
+const player={x:480,y:460,r:26,vx:0,vy:0};
+let items=[],keys={};
+function reset(){timeLeft=90;score=0;combo=1;lives=3;items=[];player.x=480;player.y=460;spawn=0;updateHud();el('msg').textContent='Go! Catch orbs, dodge storms.'}
+function updateHud(){el('time').textContent=Math.ceil(timeLeft);el('score').textContent=score;el('combo').textContent=combo;el('lives').textContent=lives}
+function spawnItem(){const elapsed=90-timeLeft,diff=elapsed/90;const roll=Math.random();const type=roll<0.07?'tree':roll<0.17?'gold':roll<0.17+0.14+diff*0.16?'lightning':roll<0.55+diff*0.20?'storm':'orb';
+ items.push({x:40+Math.random()*880,y:-30,r:type==='tree'?24:type==='storm'?28:type==='lightning'?20:type==='gold'?18:16,vy:170+Math.random()*190+(90-timeLeft)*3.2,type});}
+function drawCloud(px,py,r,color){x.fillStyle=color;x.beginPath();x.arc(px-r*.55,py,r*.55,0,7);x.arc(px,py-r*.35,r*.75,0,7);x.arc(px+r*.55,py,r*.55,0,7);x.fill();x.fillRect(px-r,py-2,r*2,r*.65)}
+function draw(){x.clearRect(0,0,960,540);
+ // sky lanes
+ x.strokeStyle='rgba(255,255,255,.08)';for(let i=1;i<6;i++){x.beginPath();x.moveTo(i*160,0);x.lineTo(i*160,540);x.stroke()}
+ x.strokeStyle='rgba(56,189,248,.9)';x.lineWidth=3;x.setLineDash([12,10]);x.strokeRect(ZONE.x1-35,ZONE.y1-35,(ZONE.x2-ZONE.x1)+70,(ZONE.y2-ZONE.y1)+55);x.setLineDash([]);x.fillStyle='rgba(159,199,255,.9)';x.font='bold 16px Arial';x.fillText('CONTROL ZONE',ZONE.x1-30,ZONE.y1-45);
+ for(const it of items){if(it.type==='storm'){drawCloud(it.x,it.y,it.r,'#334155');x.fillStyle='#facc15';x.font='bold 26px Arial';x.fillText('⚡',it.x-13,it.y+18)}
+  else if(it.type==='lightning'){x.font='44px Arial';x.fillText('⚡',it.x-22,it.y+16)}
+  else if(it.type==='tree'){x.font='48px Arial';x.fillText('🎄',it.x-24,it.y+18)}
+  else{x.beginPath();x.arc(it.x,it.y,it.r,0,7);x.fillStyle=it.type==='gold'?'#fbbf24':'#38bdf8';x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke()}}
+ drawCloud(player.x,player.y,player.r,'#ffffff');x.fillStyle='#07111f';x.beginPath();x.arc(player.x-9,player.y-4,3,0,7);x.arc(player.x+9,player.y-4,3,0,7);x.fill();
+ x.strokeStyle='#07111f';x.lineWidth=3;x.beginPath();x.arc(player.x,player.y+3,10,.15*Math.PI,.85*Math.PI);x.stroke();
+ if(!running){x.fillStyle='rgba(7,17,31,.55)';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='bold 44px Arial';x.textAlign='center';x.fillText(score?('Final Score: '+score):'Cloud Dash',480,255);x.font='22px Arial';x.fillText('Press Start for a 90-second run',480,300);x.textAlign='left'}}
+function end(){running=false;el('msg').textContent=lives<=0?('Stormed out! Final score '+score+'. Press Start to retry.'):('Time! Final score '+score+'. Press Start to play again.');draw()}
+function step(ts){if(!running)return;const dt=Math.min(.033,(ts-last)/1000||0);last=ts;timeLeft-=dt;spawn-=dt;
+ if(spawn<=0){spawnItem();spawn=Math.max(.14,.55-(90-timeLeft)*.0048)}
+ const speed=430;player.vx=((keys.ArrowRight||keys.d)?speed:0)-((keys.ArrowLeft||keys.a)?speed:0);
+ player.vy=((keys.ArrowDown||keys.s)?speed:0)-((keys.ArrowUp||keys.w)?speed:0);
+ player.x=Math.max(ZONE.x1,Math.min(ZONE.x2,player.x+player.vx*dt));player.y=Math.max(ZONE.y1,Math.min(ZONE.y2,player.y+player.vy*dt));
+ for(const it of items)it.y+=it.vy*dt;
+ items=items.filter(it=>{const hit=Math.hypot(it.x-player.x,it.y-player.y)<it.r+player.r;
+  if(hit){if(it.type==='storm'||it.type==='lightning'){lives--;combo=1;el('msg').textContent=(it.type==='lightning'?'Lightning strike! ':'Storm hit! ')+lives+' lives left.'}
+   else{score+=(it.type==='tree'?100:it.type==='gold'?50:10)*combo;combo=Math.min(8,combo+1)}updateHud();return false}
+  return it.y<575});
+ if(timeLeft<=0||lives<=0){timeLeft=Math.max(0,timeLeft);updateHud();end();return}
+ updateHud();draw();requestAnimationFrame(step)}
+el('start').onclick=()=>{reset();running=true;last=performance.now();requestAnimationFrame(step)};
+addEventListener('keydown',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+function pointer(e){const r=c.getBoundingClientRect();player.x=Math.max(ZONE.x1,Math.min(ZONE.x2,(e.clientX-r.left)*960/r.width));player.y=Math.max(ZONE.y1,Math.min(ZONE.y2,(e.clientY-r.top)*540/r.height))}
+c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pointer(e)});
+c.addEventListener('pointermove',e=>{if(e.buttons)pointer(e)});
+draw();
+// Small test hook for headless verification (no gameplay effect).
+window.__cloudDash={start:()=>el('start').click(),state:()=>({running,score,combo,lives,timeLeft,items:items.length})};
+</script></body></html>

@@ -1,7 +1,11 @@
-# AI-Powered Workflow Story (Draft)
+# AI-Powered Workflow Story
 
-> Draft for the Bonus Prize (Best AI-Powered Workflow Story). Finalize with
-> the actual JetBrains IDE / Junie / Air session details before submitting.
+## JetBrains Junie session
+
+On 2026-12-18, JetBrains Junie CLI 26.12.2 (JetBrains AI individual
+subscription) reviewed `index.html`, fixed repeated Start clicks creating
+multiple animation loops, and created a minimal `.idea` web project
+configuration. No IDE GUI was used; screenshots are still pending.
 
 ## What we built
 
@@ -17,6 +21,17 @@ Cloud Dash: Sky Relay — a 90-second, zero-dependency booth mini game
 - Generated the headless test approach: a small `window.__cloudDash` hook
   lets automated checks start a run and read game state without touching
   gameplay code.
+- Reviewed the game and reproduced the repeated-Start bug with a Node.js
+  harness using the existing `window.__cloudDash` hook.
+- Guarded the Start handler against repeated clicks during an active run.
+- Created the `.idea` web project configuration and checked its XML.
+
+## Verification in this session
+
+- Checked inline JavaScript syntax with Node.js and confirmed the
+  `window.__cloudDash` test hook remains present.
+- Reproduced the repeated-Start bug and checked the fix with a Node.js
+  harness. No browser playthrough was performed in this session.
 
 ## What we verified by hand
 
@@ -24,8 +39,13 @@ Cloud Dash: Sky Relay — a 90-second, zero-dependency booth mini game
 - Checked HUD readability at booth distance and small-screen layout.
 - Confirmed the game runs fully offline with no external requests.
 
+## Links
+
+- Repository: https://github.com/2889801525-jpg/cloud-dash-sky-relay
+- Demo video: https://youtu.be/S_3fMnpHVK4
+
 ## TODO before submission
 
-- [ ] Record the JetBrains tool used (IDE name/version, Junie/Air usage).
-- [ ] Add screenshots of the IDE session.
-- [ ] Link the public repository and demo video.
+- No Junie/IDE session screenshots were captured in the 2026-12-18
+  Junie CLI session; the fix is evidenced by the commit diff and the
+  `.idea` configuration in this repository.

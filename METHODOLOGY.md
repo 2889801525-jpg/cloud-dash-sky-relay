@@ -22,12 +22,14 @@ throughput.
 
 ## JetBrains tooling
 
-To be completed by the entrant before submission: open this project in a
-JetBrains IDE (e.g. WebStorm), make/verify edits there, and commit the
-`.idea` folder as supporting evidence, per the official rules.
+On 2026-12-18, JetBrains Junie CLI 26.12.2 (JetBrains AI individual
+subscription) reviewed `index.html`, fixed repeated Start clicks creating
+multiple animation loops, and created a minimal `.idea` web project
+configuration. No IDE GUI was used; screenshots are still pending.
 
 ## Testing
 
-Headless browser test: load the page, start a run programmatically, simulate
-movement keys, and assert the game state advances (timer decreases, items
-spawn, no console errors). A screenshot is captured for visual QA.
+Node.js was used to check the inline JavaScript syntax, confirm the
+`window.__cloudDash` hook, and reproduce and check the repeated-Start fix
+with a simulated DOM and animation-frame queue. No browser playthrough was
+performed and no screenshot was captured in this session.

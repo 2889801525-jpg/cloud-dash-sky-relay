@@ -52,7 +52,7 @@ function step(ts){if(!running)return;const dt=Math.min(.033,(ts-last)/1000||0);l
   return it.y<575});
  if(timeLeft<=0||lives<=0){timeLeft=Math.max(0,timeLeft);updateHud();end();return}
  updateHud();draw();requestAnimationFrame(step)}
-el('start').onclick=()=>{reset();running=true;last=performance.now();requestAnimationFrame(step)};
+el('start').onclick=()=>{if(running)return;reset();running=true;last=performance.now();requestAnimationFrame(step)};
 addEventListener('keydown',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
 function pointer(e){const r=c.getBoundingClientRect();player.x=Math.max(ZONE.x1,Math.min(ZONE.x2,(e.clientX-r.left)*960/r.width));player.y=Math.max(ZONE.y1,Math.min(ZONE.y2,(e.clientY-r.top)*540/r.height))}
